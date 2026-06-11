@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="es" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard de Kimberly | Comisiones y Rendimiento</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
+    <style>
+      .interactive-lift {
+        transition: transform 220ms ease, box-shadow 220ms ease;
+      }
+
+      .interactive-lift:hover {
+        transform: translateY(-4px) scale(1.01);
+      }
+
+      .donut {
+        transform: scale(0.92);
+        opacity: 0;
+        animation: donutIn 900ms ease forwards;
+      }
+
+      @keyframes donutIn {
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes themePulse {
+        0% {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        45% {
+          opacity: 0.35;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.06);
+        }
+      }
+
+      .theme-pulse {
+        animation: themePulse 520ms ease;
+      }
+
+      body[data-theme="dark"] .text-slate-900 {
+        color: #f3f8ff !important;
+      }
+
+      body[data-theme="dark"] .text-slate-800 {
+        color: #e8eef8 !important;
+      }
+
+      body[data-theme="dark"] .text-slate-700,
+      body[data-theme="dark"] .text-slate-600 {
+        color: #cdd9ea !important;
+      }
+
+      body[data-theme="dark"] .text-slate-500 {
+        color: #aebcd2 !important;
+      }
+
+      body[data-theme="dark"] .soft-subpanel {
+        background: rgba(15, 23, 42, 0.58) !important;
+        border-color: rgba(148, 163, 184, 0.22) !important;
+      }
+
+      body[data-theme="dark"] .alert-item {
+        background: rgba(51, 26, 12, 0.45) !important;
+        border-color: rgba(251, 191, 36, 0.38) !important;
+        color: #ffe8be !important;
+      }
+
+      body[data-theme="dark"] .quick-item {
+        background: rgba(16, 30, 53, 0.72) !important;
+        color: #d7e7ff !important;
+      }
+    </style>
+  </head>
+  <body
+    id="pageBody"
+    class="min-h-full bg-sky-50 text-slate-800 font-['Outfit',sans-serif] transition-colors duration-500"
+  >
+    <div id="bgLayer" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-300/40 blur-3xl"></div>
+      <div class="absolute top-24 -left-16 h-72 w-72 rounded-full bg-cyan-200/50 blur-3xl"></div>
+      <div class="absolute -right-12 bottom-0 h-80 w-80 rounded-full bg-blue-200/40 blur-3xl"></div>
+    </div>
+
+    <main class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 md:py-8 xl:px-8">
+      <header
+        class="reveal mb-6 rounded-3xl border border-sky-200/70 bg-white/75 p-5 shadow-xl shadow-sky-100/70 backdrop-blur-md md:mb-8 md:p-7 xl:flex xl:items-end xl:justify-between"
+      >
+        <div>
+          <p id="welcomeTag" class="mb-2 inline-flex items-center rounded-full border border-sky-300 bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-700">
+            Hola Kimberly, este resumen es para ti
+          </p>
+          <h1 id="mainTitle" class="text-2xl font-extrabold leading-tight text-slate-900 md:text-3xl xl:text-4xl">
+            Tu Centro de Control de Ingresos y Comisiones
+          </h1>
+          <p id="subtitle" class="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+            Revisa en segundos cuánto estás ganando, qué producto acelera más ventas, qué anuncio convierte mejor y qué plataforma te deja más retorno.
+          </p>
+        </div>
+
+        <div class="mt-4 flex items-center gap-3 md:mt-0">
+          <button
+            id="themeToggle"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-2xl border border-sky-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow md:text-sm"
+            aria-label="Cambiar modo de color"
+          >
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Modo noche</span>
+          </button>
+
+          <div id="modelCard" class="rounded-2xl bg-sky-600 px-4 py-3 text-xs text-white shadow-md md:text-sm">
+            <p class="text-sky-100">Comisión activa</p>
+            <p class="font-semibold">15% por venta</p>
+          </div>
+        </div>
+      </header>
+
+      <section aria-labelledby="kpi-title" class="reveal mb-8">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 id="kpi-title" class="text-lg font-bold text-slate-900 md:text-xl">1. KPIs principales</h2>
+          <span id="kpiBadge" class="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs text-slate-600">Bloque superior</span>
+        </div>
+        <div id="kpiGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6"></div>
+      </section>
+
+      <section aria-labelledby="driver-title" class="reveal mb-8">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 id="driver-title" class="text-lg font-bold text-slate-900 md:text-xl">2. Drivers que explican el resultado</h2>
+          <span id="driverBadge" class="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs text-slate-600">Bloque intermedio</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <article class="card interactive-lift rounded-3xl border border-sky-200/80 bg-white/80 p-4 shadow-sm md:p-5">
+            <h3 class="mb-3 text-base font-semibold text-slate-900">Funnel de conversión</h3>
+            <div id="funnelList" class="space-y-3"></div>
+          </article>
+
+          <article class="card interactive-lift rounded-3xl border border-sky-200/80 bg-white/80 p-4 shadow-sm md:p-5">
+            <h3 class="mb-3 text-base font-semibold text-slate-900">Rendimiento por plataforma (ROAS)</h3>
+            <div id="platformDrivers" class="space-y-3"></div>
+          </article>
+
+          <article class="card interactive-lift rounded-3xl border border-sky-200/80 bg-white/80 p-4 shadow-sm md:p-5">
+            <h3 class="mb-3 text-base font-semibold text-slate-900">Rendimiento por producto</h3>
+            <div id="productDrivers" class="space-y-3"></div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="ops-title" class="reveal pb-8">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 id="ops-title" class="text-lg font-bold text-slate-900 md:text-xl">3. Detalle operacional</h2>
+          <span id="opsBadge" class="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs text-slate-600">Bloque inferior</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+          <article class="card interactive-lift rounded-3xl border border-sky-200/80 bg-white/80 p-4 shadow-sm xl:col-span-2">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-semibold text-slate-900">Tabla de productos</h3>
+              <span class="rounded-full bg-sky-100 px-2 py-1 text-xs text-sky-700">Precio, comisión, conversión y ROI</span>
+            </div>
+            <div class="overflow-auto">
+              <table class="min-w-full text-left text-sm">
+                <thead class="text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-3 py-2">Producto</th>
+                    <th class="px-3 py-2">Precio</th>
+                    <th class="px-3 py-2">Ventas</th>
+                    <th class="px-3 py-2">Comisiones</th>
+                    <th class="px-3 py-2">Conv.</th>
+                    <th class="px-3 py-2">ROI</th>
+                  </tr>
+                </thead>
+                <tbody id="productTable" class="divide-y divide-sky-100"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card interactive-lift rounded-3xl border border-sky-200/80 bg-white/80 p-4 shadow-sm">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-base font-semibold text-slate-900">Alertas y oportunidades</h3>
+              <span class="rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-700">Monitoreo</span>
+            </div>
+            <ul id="alertsList" class="space-y-2 text-sm"></ul>
+            <hr class="my-4 border-sky-100" />
+            <h4 class="mb-2 font-semibold text-slate-900">Top rápido</h4>
+            <div id="quickTop" class="space-y-2 text-sm"></div>
+          </article>
+
+          <article class="card interactive-lift rounded-3xl border border-sky-200/80 bg-white/80 p-4 shadow-sm xl:col-span-3">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-base font-semibold text-slate-900">Visualización circular de plataformas y campañas</h3>
+              <p class="text-xs text-slate-600">Vista pastel para comparar distribución de ingresos y conversiones</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <div class="rounded-2xl border border-sky-200 p-4">
+                <p class="mb-2 text-sm font-semibold text-slate-900">Pastel de ingresos por plataforma</p>
+                <div class="grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_1fr]">
+                  <div id="platformPie" class="donut relative mx-auto h-44 w-44 rounded-full"></div>
+                  <ul id="platformLegend" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-sky-200 p-4">
+                <p class="mb-2 text-sm font-semibold text-slate-900">Pastel de conversiones por campaña (Top 5)</p>
+                <div class="grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_1fr]">
+                  <div id="campaignPie" class="donut relative mx-auto h-44 w-44 rounded-full"></div>
+                  <ul id="campaignLegend" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const COMMISSION_RATE = 0.15;
+
+      const products = {
+        "Producto A": { price: 50 },
+        "Producto B": { price: 120 },
+        "Producto C": { price: 80 }
+      };
+
+      const campaigns = [
+        { date: "2026-06-01", campaign: "Lanzamiento A", platform: "Instagram", product: "Producto A", reach: 34000, clicks: 2100, conversions: 96, interactions: 5200, adCost: 820, posts: 7 },
+        { date: "2026-06-02", campaign: "Bundle B", platform: "TikTok", product: "Producto B", reach: 41000, clicks: 2900, conversions: 112, interactions: 6700, adCost: 1400, posts: 8 },
+        { date: "2026-06-03", campaign: "Review C", platform: "YouTube", product: "Producto C", reach: 28000, clicks: 1300, conversions: 74, interactions: 3100, adCost: 760, posts: 3 },
+        { date: "2026-06-05", campaign: "Reel A", platform: "Instagram", product: "Producto A", reach: 25000, clicks: 1700, conversions: 81, interactions: 4700, adCost: 640, posts: 6 },
+        { date: "2026-06-07", campaign: "Challenge C", platform: "TikTok", product: "Producto C", reach: 36000, clicks: 2500, conversions: 101, interactions: 7200, adCost: 980, posts: 9 },
+        { date: "2026-06-08", campaign: "Demo B", platform: "YouTube", product: "Producto B", reach: 32000, clicks: 1600, conversions: 83, interactions: 3500, adCost: 1040, posts: 3 },
+        { date: "2026-06-09", campaign: "Stories B", platform: "Instagram", product: "Producto B", reach: 23000, clicks: 1500, conversions: 75, interactions: 4200, adCost: 590, posts: 5 },
+        { date: "2026-06-10", campaign: "Live A", platform: "TikTok", product: "Producto A", reach: 30000, clicks: 1950, conversions: 89, interactions: 5900, adCost: 760, posts: 4 },
+        { date: "2026-06-11", campaign: "Comparativa C", platform: "YouTube", product: "Producto C", reach: 26000, clicks: 1400, conversions: 68, interactions: 2800, adCost: 690, posts: 2 }
+      ].map((item) => {
+        const price = products[item.product].price;
+        const revenue = item.conversions * price;
+        const commission = revenue * COMMISSION_RATE;
+        const ctr = item.clicks / item.reach;
+        const conversionRate = item.conversions / item.reach;
+        const engagementRate = item.interactions / item.reach;
+        const roas = revenue / item.adCost;
+        return { ...item, price, revenue, commission, ctr, conversionRate, engagementRate, roas };
+      });
+
+      const totals = campaigns.reduce(
+        (acc, c) => {
+          acc.reach += c.reach;
+          acc.clicks += c.clicks;
+          acc.conversions += c.conversions;
+          acc.interactions += c.interactions;
+          acc.revenue += c.revenue;
+          acc.commission += c.commission;
+          acc.adCost += c.adCost;
+          return acc;
+        },
+        { reach: 0, clicks: 0, conversions: 0, interactions: 0, revenue: 0, commission: 0, adCost: 0 }
+      );
+
+      const byPlatform = groupBy(campaigns, (c) => c.platform);
+      const byProduct = groupBy(campaigns, (c) => c.product);
+      const platformRows = summarizeGroups(byPlatform);
+      const productRows = summarizeGroups(byProduct);
+
+      const bestProductByRevenue = [...productRows].sort((a, b) => b.revenue - a.revenue)[0];
+      const bestPlatformByRoas = [...platformRows].sort((a, b) => b.roas - a.roas)[0];
+      const worstCampaignByConversion = [...campaigns].sort((a, b) => a.conversionRate - b.conversionRate)[0];
+      const bestCampaignByConversion = [...campaigns].sort((a, b) => b.conversionRate - a.conversionRate)[0];
+
+      renderKpis();
+      renderDrivers();
+      renderProductTable();
+      renderCircularCharts();
+      renderAlertsAndTop();
+      enableRevealFlow();
+      enableThemeToggle();
+
+      function groupBy(list, keyGetter) {
+        return list.reduce((acc, item) => {
+          const key = keyGetter(item);
+          if (!acc[key]) acc[key] = [];
+          acc[key].push(item);
+          return acc;
+        }, {});
+      }
+
+      function summarizeGroups(grouped) {
+        return Object.entries(grouped).map(([name, items]) => {
+          const sums = items.reduce(
+            (acc, i) => {
+              acc.reach += i.reach;
+              acc.clicks += i.clicks;
+              acc.conversions += i.conversions;
+              acc.interactions += i.interactions;
+              acc.revenue += i.revenue;
+              acc.commission += i.commission;
+              acc.adCost += i.adCost;
+              return acc;
+            },
+            { reach: 0, clicks: 0, conversions: 0, interactions: 0, revenue: 0, commission: 0, adCost: 0 }
+          );
+
+          return {
+            name,
+            ...sums,
+            conversionRate: sums.conversions / sums.reach,
+            engagementRate: sums.interactions / sums.reach,
+            roas: sums.revenue / sums.adCost,
+            roi: (sums.revenue - sums.adCost) / sums.adCost
+          };
+        });
+      }
+
+      function formatCurrency(value) {
+        return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
+      }
+
+      function formatPercent(value) {
+        return `${(value * 100).toFixed(2)}%`;
+      }
+
+      function renderKpis() {
+        const kpis = [
+          { label: "Comisiones generadas", value: formatCurrency(totals.commission), hint: "Lo que entra a Kimberly" },
+          { label: "Ingresos totales", value: formatCurrency(totals.revenue), hint: "Ventas atribuidas" },
+          { label: "Conversiones", value: totals.conversions.toLocaleString("es-ES"), hint: "Compras confirmadas" },
+          { label: "Conversión anuncios", value: formatPercent(totals.conversions / totals.reach), hint: "Conversiones / alcance" },
+          { label: "ROAS global", value: `${(totals.revenue / totals.adCost).toFixed(2)}x`, hint: "Ingresos / costes" },
+          { label: "Engagement global", value: formatPercent(totals.interactions / totals.reach), hint: "Interacciones / alcance" }
+        ];
+
+        document.getElementById("kpiGrid").innerHTML = kpis
+          .map(
+            (kpi, idx) => `
+              <article class="card interactive-lift rounded-3xl border border-sky-200 bg-white/85 p-4 shadow-sm transition duration-300 hover:shadow-md">
+                <p class="text-xs uppercase tracking-wide text-slate-500">${kpi.label}</p>
+                <p class="mt-2 text-xl font-extrabold text-slate-900 xl:text-2xl">${kpi.value}</p>
+                <p class="mt-1 text-xs text-slate-600">${kpi.hint}</p>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      function renderDrivers() {
+        const funnel = [
+          { name: "Alcance", value: totals.reach, pct: 1 },
+          { name: "Clicks", value: totals.clicks, pct: totals.clicks / totals.reach },
+          { name: "Conversiones", value: totals.conversions, pct: totals.conversions / totals.reach }
+        ];
+
+        document.getElementById("funnelList").innerHTML = funnel
+          .map(
+            (step) => `
+              <div>
+                <div class="mb-1 flex items-center justify-between text-sm text-slate-700">
+                  <span>${step.name}</span>
+                  <span class="font-['DM_Mono',monospace] text-slate-600">${step.value.toLocaleString("es-ES")}</span>
+                </div>
+                <div class="h-2 rounded-full bg-sky-100">
+                  <div class="h-2 rounded-full bg-sky-500 transition-all duration-700" style="width: ${Math.max(step.pct * 100, 2)}%"></div>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+
+        document.getElementById("platformDrivers").innerHTML = [...platformRows]
+          .sort((a, b) => b.roas - a.roas)
+          .map(
+            (row) => `
+              <div>
+                <div class="mb-1 flex items-center justify-between text-sm text-slate-700">
+                  <span>${row.name}</span>
+                  <span class="font-semibold text-sky-700">${row.roas.toFixed(2)}x</span>
+                </div>
+                <p class="mb-1 text-xs text-slate-600">Conv: ${formatPercent(row.conversionRate)} · Engagement: ${formatPercent(row.engagementRate)}</p>
+                <div class="h-2 rounded-full bg-sky-100">
+                  <div class="h-2 rounded-full bg-cyan-500" style="width: ${Math.min(row.roas * 22, 100)}%"></div>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+
+        document.getElementById("productDrivers").innerHTML = [...productRows]
+          .sort((a, b) => b.commission - a.commission)
+          .map(
+            (row) => `
+              <div class="soft-subpanel rounded-2xl border border-sky-100 bg-sky-50 p-3">
+                <div class="flex items-center justify-between">
+                  <p class="font-semibold text-slate-900">${row.name}</p>
+                  <p class="text-sm text-sky-700">${formatCurrency(row.commission)}</p>
+                </div>
+                <p class="mt-1 text-xs text-slate-600">Comisión · Conv ${formatPercent(row.conversionRate)} · Engagement ${formatPercent(row.engagementRate)}</p>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function renderProductTable() {
+        const rows = [...productRows].sort((a, b) => b.commission - a.commission);
+        document.getElementById("productTable").innerHTML = rows
+          .map(
+            (row) => `
+              <tr class="hover:bg-sky-50/80">
+                <td class="px-3 py-2 font-medium text-slate-900">${row.name}</td>
+                <td class="px-3 py-2 text-slate-700">${formatCurrency(products[row.name].price)}</td>
+                <td class="px-3 py-2 text-slate-700">${row.conversions}</td>
+                <td class="px-3 py-2 text-sky-700">${formatCurrency(row.commission)}</td>
+                <td class="px-3 py-2 text-slate-700">${formatPercent(row.conversionRate)}</td>
+                <td class="px-3 py-2 text-slate-700">${row.roi.toFixed(2)}x</td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function renderCircularCharts() {
+        const platformData = [...platformRows]
+          .sort((a, b) => b.revenue - a.revenue)
+          .map((row) => ({ label: row.name, value: row.revenue, extra: `${formatCurrency(row.revenue)} · ROAS ${row.roas.toFixed(2)}x` }));
+
+        const campaignTop = [...campaigns]
+          .sort((a, b) => b.conversions - a.conversions)
+          .slice(0, 5)
+          .map((row) => ({ label: row.campaign, value: row.conversions, extra: `${row.platform} · ${row.conversions} conv` }));
+
+        buildDonut(
+          "platformPie",
+          "platformLegend",
+          platformData,
+          ["#0ea5e9", "#22d3ee", "#38bdf8", "#60a5fa", "#7dd3fc"],
+          "Ingresos"
+        );
+
+        buildDonut(
+          "campaignPie",
+          "campaignLegend",
+          campaignTop,
+          ["#0284c7", "#06b6d4", "#0ea5e9", "#38bdf8", "#7dd3fc"],
+          "Top 5"
+        );
+      }
+
+      function buildDonut(pieId, legendId, data, colors, centerLabel) {
+        const total = data.reduce((sum, item) => sum + item.value, 0);
+        let progress = 0;
+        const segments = data
+          .map((item, idx) => {
+            const start = progress;
+            const angle = (item.value / total) * 360;
+            progress += angle;
+            return `${colors[idx % colors.length]} ${start}deg ${progress}deg`;
+          })
+          .join(", ");
+
+        const pie = document.getElementById(pieId);
+        pie.style.background = `conic-gradient(${segments})`;
+        pie.innerHTML = `
+          <div class="absolute inset-[18%] rounded-full bg-white/90 backdrop-blur-sm"></div>
+          <div class="absolute inset-0 grid place-items-center text-center">
+            <div>
+              <p class="text-xs text-slate-500">${centerLabel}</p>
+              <p class="font-semibold text-slate-800">${total.toLocaleString("es-ES")}</p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById(legendId).innerHTML = data
+          .map((item, idx) => {
+            const percentage = ((item.value / total) * 100).toFixed(1);
+            return `
+              <li class="flex items-start gap-2">
+                <span class="mt-1 inline-block h-2.5 w-2.5 rounded-full" style="background:${colors[idx % colors.length]}"></span>
+                <div>
+                  <p class="font-medium text-slate-800">${item.label} <span class="text-slate-500">(${percentage}%)</span></p>
+                  <p class="text-xs text-slate-600">${item.extra}</p>
+                </div>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAlertsAndTop() {
+        const alerts = [
+          `Kimberly, atención: ${worstCampaignByConversion.campaign} (${worstCampaignByConversion.platform}) cayó a ${formatPercent(worstCampaignByConversion.conversionRate)} de conversión.`,
+          `Muy bien: ${bestCampaignByConversion.campaign} logró ${formatPercent(bestCampaignByConversion.conversionRate)} de conversión.`,
+          `${bestPlatformByRoas.name} sigue siendo tu mejor retorno con ${bestPlatformByRoas.roas.toFixed(2)}x de ROAS.`,
+          `${bestProductByRevenue.name} lidera ingresos con ${formatCurrency(bestProductByRevenue.revenue)}.`
+        ];
+
+        document.getElementById("alertsList").innerHTML = alerts
+          .map((alert) => `<li class="alert-item rounded-xl border border-amber-200 bg-amber-50 p-2 text-amber-800">${alert}</li>`)
+          .join("");
+
+        document.getElementById("quickTop").innerHTML = `
+          <div class="quick-item rounded-xl bg-sky-100 p-2 text-slate-700">Top comisión por producto: <span class="font-semibold text-slate-900">${[...productRows].sort((a, b) => b.commission - a.commission)[0].name}</span></div>
+          <div class="quick-item rounded-xl bg-sky-100 p-2 text-slate-700">Top plataforma por engagement: <span class="font-semibold text-slate-900">${[...platformRows].sort((a, b) => b.engagementRate - a.engagementRate)[0].name}</span></div>
+          <div class="quick-item rounded-xl bg-sky-100 p-2 text-slate-700">Conversión global ads: <span class="font-semibold text-slate-900">${formatPercent(totals.conversions / totals.reach)}</span></div>
+        `;
+      }
+
+      function enableRevealFlow() {
+        const blocks = document.querySelectorAll(".reveal");
+        blocks.forEach((el, index) => {
+          el.classList.add("opacity-0", "translate-y-4", "transition", "duration-700");
+          setTimeout(() => {
+            el.classList.remove("opacity-0", "translate-y-4");
+          }, 120 + index * 140);
+        });
+      }
+
+      function enableThemeToggle() {
+        const body = document.getElementById("pageBody");
+        const toggle = document.getElementById("themeToggle");
+        const icon = document.getElementById("themeIcon");
+        const label = document.getElementById("themeLabel");
+        const bgLayer = document.getElementById("bgLayer");
+
+        const saved = localStorage.getItem("kimberly-theme") || "light";
+        applyTheme(saved);
+
+        toggle.addEventListener("click", () => {
+          const current = body.dataset.theme === "dark" ? "dark" : "light";
+          const next = current === "dark" ? "light" : "dark";
+          applyTheme(next);
+          localStorage.setItem("kimberly-theme", next);
+        });
+
+        function applyTheme(mode) {
+          const cards = document.querySelectorAll(".card");
+          const spans = ["kpiBadge", "driverBadge", "opsBadge"].map((id) => document.getElementById(id));
+          const donuts = document.querySelectorAll(".donut");
+          const hr = document.querySelector("hr");
+          const modelCard = document.getElementById("modelCard");
+          const subtitle = document.getElementById("subtitle");
+          const mainTitle = document.getElementById("mainTitle");
+          const welcomeTag = document.getElementById("welcomeTag");
+
+          if (mode === "dark") {
+            body.dataset.theme = "dark";
+            body.className = "min-h-full bg-slate-950 text-slate-100 font-['Outfit',sans-serif] transition-colors duration-500";
+            bgLayer.innerHTML = '<div class="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-500/25 blur-3xl"></div><div class="absolute top-24 -left-16 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl"></div><div class="absolute -right-12 bottom-0 h-80 w-80 rounded-full bg-cyan-500/20 blur-3xl"></div>';
+            mainTitle.className = "text-2xl font-extrabold leading-tight text-white md:text-3xl xl:text-4xl";
+            subtitle.className = "mt-2 max-w-2xl text-sm text-slate-300 md:text-base";
+            welcomeTag.className = "mb-2 inline-flex items-center rounded-full border border-sky-400/40 bg-sky-400/15 px-3 py-1 text-xs font-semibold tracking-wide text-sky-100";
+            modelCard.className = "rounded-2xl bg-sky-700 px-4 py-3 text-xs text-white shadow-md md:text-sm";
+            toggle.className = "inline-flex items-center gap-2 rounded-2xl border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 shadow-sm transition hover:-translate-y-0.5 hover:shadow md:text-sm";
+            icon.textContent = "☀️";
+            label.textContent = "Modo claro";
+
+            cards.forEach((card) => {
+              card.classList.remove("border-sky-200/80", "bg-white/80", "bg-white/85", "border-sky-200", "shadow-sm");
+              card.classList.add("border-white/15", "bg-slate-900/72", "shadow-lg", "shadow-black/20");
+            });
+
+            spans.forEach((el) => {
+              el.className = "rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-slate-300";
+            });
+
+            donuts.forEach((donut) => {
+              donut.classList.add("shadow-lg", "shadow-cyan-900/20");
+            });
+
+            if (hr) {
+              hr.classList.remove("border-sky-100");
+              hr.classList.add("border-white/10");
+            }
+          } else {
+            body.dataset.theme = "light";
+            body.className = "min-h-full bg-sky-50 text-slate-800 font-['Outfit',sans-serif] transition-colors duration-500";
+            bgLayer.innerHTML = '<div class="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-300/40 blur-3xl"></div><div class="absolute top-24 -left-16 h-72 w-72 rounded-full bg-cyan-200/50 blur-3xl"></div><div class="absolute -right-12 bottom-0 h-80 w-80 rounded-full bg-blue-200/40 blur-3xl"></div>';
+            mainTitle.className = "text-2xl font-extrabold leading-tight text-slate-900 md:text-3xl xl:text-4xl";
+            subtitle.className = "mt-2 max-w-2xl text-sm text-slate-600 md:text-base";
+            welcomeTag.className = "mb-2 inline-flex items-center rounded-full border border-sky-300 bg-sky-100 px-3 py-1 text-xs font-semibold tracking-wide text-sky-700";
+            modelCard.className = "rounded-2xl bg-sky-600 px-4 py-3 text-xs text-white shadow-md md:text-sm";
+            toggle.className = "inline-flex items-center gap-2 rounded-2xl border border-sky-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow md:text-sm";
+            icon.textContent = "🌙";
+            label.textContent = "Modo noche";
+
+            cards.forEach((card) => {
+              card.classList.remove("border-white/10", "border-white/15", "bg-slate-900/70", "bg-slate-900/72", "shadow-lg", "shadow-black/20");
+              card.classList.add("border-sky-200/80", "bg-white/80", "bg-white/85", "border-sky-200", "shadow-sm");
+            });
+
+            spans.forEach((el) => {
+              el.className = "rounded-full border border-sky-200 bg-white px-3 py-1 text-xs text-slate-600";
+            });
+
+            donuts.forEach((donut) => {
+              donut.classList.remove("shadow-lg", "shadow-cyan-900/20");
+            });
+
+            if (hr) {
+              hr.classList.remove("border-white/10");
+              hr.classList.add("border-sky-100");
+            }
+          }
+
+          body.classList.remove("theme-pulse");
+          void body.offsetWidth;
+          body.classList.add("theme-pulse");
+        }
+      }
+    </script>
+  </body>
+</html>
